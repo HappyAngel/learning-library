@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
+  <title>小熊的学习书柜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">📚</div>
+      <div>
+        <h1>小熊的学习书柜</h1>
+        <p class="subtitle">书籍 · 论文 · 网课 · 一句话评论</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="auth-box" id="auth-box">
+        <button type="button" class="btn ghost" id="btn-login">GitHub 登录</button>
+        <button type="button" class="btn ghost hidden" id="btn-logout">退出</button>
+        <span class="auth-user hidden" id="auth-user"></span>
+      </div>
+      <button type="button" class="btn primary" id="btn-add">＋ 添加</button>
+      <details class="more-actions">
+        <summary class="btn ghost more-summary">更多</summary>
+        <div class="more-panel" role="menu">
+          <button type="button" class="btn ghost" id="btn-export" title="导出目录快照">导出目录</button>
+          <button type="button" class="btn ghost" id="btn-export-local" title="导出本机批注">导出本机批注</button>
+          <button type="button" class="btn ghost" id="btn-clear-local" title="清除本机批注">清除本机批注</button>
+          <button type="button" class="btn ghost" id="btn-clear-demo" title="隐藏演示数据（仅本机）">隐藏演示</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="搜索标题、作者、标签、评论…" autocomplete="off" />
+    </div>
+    <div class="filters" id="filters">
+      <select id="filter-status" aria-label="状态">
+        <option value="">全部状态</option>
+        <option value="在读">在读</option>
+        <option value="想看">想看</option>
+        <option value="已下载">已下载</option>
+        <option value="已读">已读</option>
+      </select>
+      <select id="filter-type" aria-label="类型">
+        <option value="">全部类型</option>
+        <option value="书籍">书籍</option>
+        <option value="论文">论文</option>
+        <option value="网课">网课</option>
+      </select>
+      <select id="filter-category" aria-label="分类">
+        <option value="">全部分类</option>
+        <option value="通识">通识</option>
+        <option value="计算机科学">计算机科学</option>
+        <option value="AI">AI</option>
+      </select>
+    </div>
+    <div class="tag-cloud" id="tag-cloud"></div>
+    <div class="stats-line" id="stats-line"></div>
+    <div class="cloud-notice hidden" id="cloud-notice" role="status"></div>
+  </section>
+
+  <main id="shelves" class="shelves"></main>
+
+  <div class="demo-banner hidden" id="demo-banner">
+    当前书柜含<strong>演示数据</strong>（示例封面与条目），不是真实书单。公网页只读官方目录；评分/评论等改动仅存本机。可用 CLI 更新官方目录后重新构建 Pages。
+  </div>
+
+  <!-- Detail modal -->
+  <dialog id="detail-dialog" class="modal">
+    <form method="dialog" class="modal-card detail-card" id="detail-form">
+      <button type="submit" class="close-x" value="cancel" aria-label="关闭">×</button>
+      <div class="detail-layout">
+        <div class="detail-cover-wrap">
+          <img id="detail-cover" alt="" />
+          <div id="detail-cover-fallback" class="cover-fallback large"></div>
+        </div>
+        <div class="detail-body">
+          <div class="pill-row">
+            <span class="pill" id="detail-type"></span>
+            <span class="pill soft" id="detail-category"></span>
+            <span class="pill demo hidden" id="detail-demo">演示</span>
+          </div>
+          <h2 id="detail-title"></h2>
+          <p class="authors" id="detail-authors"></p>
+
+          <label class="field">
+            <span>状态</span>
+            <select id="detail-status" name="status">
+              <option>想看</option>
+              <option>已下载</option>
+              <option>在读</option>
+              <option>已读</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>评分</span>
+            <div class="stars" id="detail-stars" role="radiogroup" aria-label="评分"></div>
+          </label>
+
+          <label class="field">
+            <span>一句话评论</span>
+            <input id="detail-review" name="review" maxlength="120" placeholder="用一句话写下这本书给你的感觉" />
+          </label>
+
+          <label class="field">
+            <span>标签（逗号分隔）</span>
+            <input id="detail-tags" name="tags" placeholder="例如：分布式, RAG, 通识" />
+          </label>
+
+          <label class="field">
+            <span>备注</span>
+            <textarea id="detail-notes" name="notes" rows="3" placeholder="可选备注"></textarea>
+          </label>
+
+          <div class="meta-grid" id="detail-meta"></div>
+          <div class="links" id="detail-links"></div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn danger ghost" id="detail-delete">删除</button>
+            <button type="button" class="btn primary" id="detail-save">保存修改</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add modal -->
+  <dialog id="add-dialog" class="modal">
+    <form method="dialog" class="modal-card add-card" id="add-form">
+      <button type="submit" class="close-x" value="cancel" aria-label="关闭">×</button>
+      <h2>添加到书柜</h2>
+      <p class="hint">封面建议用 CLI 附带本地图片；此处也可先建条目，稍后补封面。</p>
+      <div class="form-grid">
+        <label class="field"><span>标题 *</span><input name="title" required /></label>
+        <label class="field"><span>作者</span><input name="authors" /></label>
+        <label class="field"><span>类型</span>
+          <select name="type"><option>书籍</option><option>论文</option><option>网课</option></select>
+        </label>
+        <label class="field"><span>分类</span>
+          <select name="category"><option>通识</option><option>计算机科学</option><option>AI</option></select>
+        </label>
+        <label class="field"><span>子类</span><input name="subcategory" /></label>
+        <label class="field"><span>状态</span>
+          <select name="status"><option>想看</option><option>已下载</option><option>在读</option><option>已读</option></select>
+        </label>
+        <label class="field full"><span>标签</span><input name="tags" placeholder="逗号分隔" /></label>
+        <label class="field full"><span>封面图片</span><input name="cover" type="file" accept="image/*,.svg" /></label>
+        <label class="field full"><span>一句话评论</span><input name="review" maxlength="120" /></label>
+        <label class="field"><span>评分</span>
+          <select name="rating"><option value="">暂无</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+        </label>
+        <label class="field"><span>链接（DOI/课程/出版社）</span><input name="link" placeholder="可选 URL" /></label>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn ghost" value="cancel">取消</button>
+        <button type="button" class="btn primary" id="add-save">加入书柜</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

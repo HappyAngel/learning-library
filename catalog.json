@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "builtAt": "2026-12-06 19:24:20",
+  "basePath": "/learning-library/",
+  "meta": {
+    "statuses": [
+      "想看",
+      "已下载",
+      "在读",
+      "已读"
+    ],
+    "types": [
+      "书籍",
+      "论文",
+      "网课"
+    ],
+    "categories": [
+      "通识",
+      "计算机科学",
+      "AI"
+    ],
+    "stats": {
+      "total": 8,
+      "demo": 0,
+      "personal": 8,
+      "byStatus": [
+        {
+          "status": "在读",
+          "count": 2
+        },
+        {
+          "status": "已读",
+          "count": 6
+        }
+      ],
+      "byType": [
+        {
+          "type": "书籍",
+          "count": 7
+        },
+        {
+          "type": "网课",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "tags": [
+    {
+      "name": "通识",
+      "count": 8
+    },
+    {
+      "name": "思维",
+      "count": 4
+    },
+    {
+      "name": "认知科学",
+      "count": 3
+    },
+    {
+      "name": "学习",
+      "count": 2
+    },
+    {
+      "name": "万维钢",
+      "count": 1
+    },
+    {
+      "name": "习惯",
+      "count": 1
+    },
+    {
+      "name": "得到",
+      "count": 1
+    },
+    {
+      "name": "批判性思维",
+      "count": 1
+    },
+    {
+      "name": "经济学",
+      "count": 1
+    },
+    {
+      "name": "表达",
+      "count": 1
+    },
+    {
+      "name": "记忆",
+      "count": 1
+    }
+  ],
+  "items": [
+    {
+      "id": 2,
+      "title": "认知天性",
+      "authors": "Peter C. Brown, Henry L. Roediger III, Mark A. McDaniel",
+      "type": "书籍",
+      "category": "通识",
+      "subcategory": "认知科学",
+      "status": "在读",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796527152016_认知天性.jpg",
+      "link_drive": "",
+      "link_publisher": "https://book.douban.com/subject/30353486/",
+      "link_course": "",
+      "link_doi": "",
+      "notes": "中信出版社，2018-10；ISBN 9787508694672；译者 邓峰",
+      "is_demo": false,
+      "date_added": "2026-12-06 11:19:12",
+      "date_started": "2026-12-06 11:19:12",
+      "date_finished": null,
+      "updated_at": "2026-12-06 11:19:12",
+      "tags": [
+        "学习",
+        "认知科学",
+        "通识"
+      ],
+      "cover_url": "covers/1796527152016_认知天性.jpg"
+    },
+    {
+      "id": 1,
+      "title": "万维钢·现代思维工具100讲",
+      "authors": "万维钢",
+      "type": "网课",
+      "category": "通识",
+      "subcategory": "得到课程",
+      "status": "在读",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796527151966_万维钢_现代思维工具100讲.jpeg",
+      "link_drive": "",
+      "link_publisher": "",
+      "link_course": "https://www.igetget.com/course/万维钢·现代思维工具100讲",
+      "link_doi": "",
+      "notes": "平台：得到 App；主讲：万维钢（科学作家）",
+      "is_demo": false,
+      "date_added": "2026-12-06 11:19:11",
+      "date_started": "2026-12-06 11:19:11",
+      "date_finished": null,
+      "updated_at": "2026-12-06 11:19:11",
+      "tags": [
+        "万维钢",
+        "得到",
+        "思维",
+        "通识"
+      ],
+      "cover_url": "covers/1796527151966_万维钢_现代思维工具100讲.jpeg"
+    },
+    {
+      "id": 8,
+      "title": "金字塔原理",
+      "authors": "芭芭拉·明托",
+      "type": "书籍",
+      "category": "通识",
+      "subcategory": "思维",
+      "status": "已读",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796527152315_金字塔原理.jpg",
+      "link_drive": "",
+      "link_publisher": "https://book.douban.com/subject/33391219/",
+      "link_course": "",
+      "link_doi": "",
+      "notes": "南海出版公司，2019-4；ISBN 9787544294829",
+      "is_demo": false,
+      "date_added": "2026-12-06 11:19:12",
+      "date_started": "2026-12-06 11:19:12",
+      "date_finished": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-06 11:19:12",
+      "tags": [
+        "思维",
+        "表达",
+        "通识"
+      ],
+      "cover_url": "covers/1796527152315_金字塔原理.jpg"
+    },
+    {
+      "id": 7,
+      "title": "高效能人士的七个习惯",
+      "authors": "史蒂芬·柯维",
+      "type": "书籍",
+      "category": "通识",
+      "subcategory": "习惯",
+      "status": "已读",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796527152265_高效能人士的七个习惯.jpg",
+      "link_drive": "",
+      "link_publisher": "https://book.douban.com/subject/5325618/",
+      "link_course": "",
+      "link_doi": "",
+      "notes": "中国青年出版社，2018-5-1；ISBN 9787500695356",
+      "is_demo": false,
+      "date_added": "2026-12-06 11:19:12",
+      "date_started": "2026-12-06 11:19:12",
+      "date_finished": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-06 11:19:12",
+      "tags": [
+        "习惯",
+        "思维",
+        "通识"
+      ],
+      "cover_url": "covers/1796527152265_高效能人士的七个习惯.jpg"
+    },
+    {
+      "id": 6,
+      "title": "The ABCs of How We Learn",
+      "authors": "Daniel L. Schwartz, Jessica M. Tsang, Kristen P. Blair",
+      "type": "书籍",
+      "category": "通识",
+      "subcategory": "学习科学",
+      "status": "已读",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796527152218_The_ABCs_of_How_We_Learn.jpg",
+      "link_drive": "",
+      "link_publisher": "https://book.douban.com/subject/26930129/",
+      "link_course": "",
+      "link_doi": "",
+      "notes": "W. W. Norton & Company，2016-7-26；ISBN 9780393709261",
+      "is_demo": false,
+      "date_added": "2026-12-06 11:19:12",
+      "date_started": "2026-12-06 11:19:12",
+      "date_finished": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-06 11:19:12",
+      "tags": [
+        "学习",
+        "认知科学",
+        "通识"
+      ],
+      "cover_url": "covers/1796527152218_The_ABCs_of_How_We_Learn.jpg"
+    },
+    {
+      "id": 5,
+      "title": "A Concise Guide to Macroeconomics",
+      "authors": "David A. Moss",
+      "type": "书籍",
+      "category": "通识",
+      "subcategory": "经济学",
+      "status": "已读",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796527152163_A_Concise_Guide_to_Macroeconomics.jpg",
+      "link_drive": "",
+      "link_publisher": "https://book.douban.com/subject/26699947/",
+      "link_course": "",
+      "link_doi": "",
+      "notes": "Harvard Business Review Press，2014-8-5（2/e）；ISBN 9781625271969",
+      "is_demo": false,
+      "date_added": "2026-12-06 11:19:12",
+      "date_started": "2026-12-06 11:19:12",
+      "date_finished": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-06 11:19:12",
+      "tags": [
+        "经济学",
+        "通识"
+      ],
+      "cover_url": "covers/1796527152163_A_Concise_Guide_to_Macroeconomics.jpg"
+    },
+    {
+      "id": 4,
+      "title": "追寻记忆的痕迹",
+      "authors": "埃里克·坎德尔",
+      "type": "书籍",
+      "category": "通识",
+      "subcategory": "认知科学",
+      "status": "已读",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796527152115_追寻记忆的痕迹.jpg",
+      "link_drive": "",
+      "link_publisher": "https://book.douban.com/subject/1944205/",
+      "link_course": "",
+      "link_doi": "",
+      "notes": "中国轻工业出版社，2007-1；原作 In Search of Memory；ISBN 9787501956500",
+      "is_demo": false,
+      "date_added": "2026-12-06 11:19:12",
+      "date_started": "2026-12-06 11:19:12",
+      "date_finished": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-06 11:19:12",
+      "tags": [
+        "认知科学",
+        "记忆",
+        "通识"
+      ],
+      "cover_url": "covers/1796527152115_追寻记忆的痕迹.jpg"
+    },
+    {
+      "id": 3,
+      "title": "学会提问（原书第12版·百万纪念珍藏版）",
+      "authors": "Neil Browne, Stuart Keeley",
+      "type": "书籍",
+      "category": "通识",
+      "subcategory": "批判性思维",
+      "status": "已读",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796527152069_学会提问_原书第12版_百万纪念珍藏版_.jpg",
+      "link_drive": "",
+      "link_publisher": "https://book.douban.com/subject/36648241/",
+      "link_course": "",
+      "link_doi": "",
+      "notes": "机械工业出版社，2023-11；ISBN 9787111738961",
+      "is_demo": false,
+      "date_added": "2026-12-06 11:19:12",
+      "date_started": "2026-12-06 11:19:12",
+      "date_finished": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-06 11:19:12",
+      "tags": [
+        "思维",
+        "批判性思维",
+        "通识"
+      ],
+      "cover_url": "covers/1796527152069_学会提问_原书第12版_百万纪念珍藏版_.jpg"
+    }
+  ]
+}

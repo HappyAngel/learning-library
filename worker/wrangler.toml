@@ -1,0 +1,24 @@
+name = "learning-library-api"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+# Public KV for catalog JSON
+[[kv_namespaces]]
+binding = "CATALOG_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_KV_PREVIEW_ID"
+
+# Secrets (set via `wrangler secret put`, never commit):
+#   GITHUB_CLIENT_ID
+#   GITHUB_CLIENT_SECRET
+#   SESSION_SECRET
+#   GITHUB_BACKUP_TOKEN   (optional: repo contents write for backup)
+
+[vars]
+ALLOWED_GH_LOGIN = "HappyAngel"
+ALLOWED_ORIGINS = "https://happyangel.github.io,http://127.0.0.1:8888,http://127.0.0.1:8790,http://localhost:8888,http://localhost:8790"
+GITHUB_BACKUP_OWNER = "HappyAngel"
+GITHUB_BACKUP_REPO = "learning-library"
+GITHUB_BACKUP_PATH = "data/cloud-catalog.json"
+PAGES_RETURN_DEFAULT = "https://happyangel.github.io/learning-library/"
