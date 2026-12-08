@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "builtAt": "2026-12-06 21:05:36",
+  "builtAt": "2026-12-08 11:29:25",
   "basePath": "/learning-library/",
   "meta": {
     "statuses": [
@@ -20,9 +20,9 @@
       "AI"
     ],
     "stats": {
-      "total": 8,
+      "total": 9,
       "demo": 0,
-      "personal": 8,
+      "personal": 9,
       "byStatus": [
         {
           "status": "在读",
@@ -31,12 +31,16 @@
         {
           "status": "已读",
           "count": 6
+        },
+        {
+          "status": "想看",
+          "count": 1
         }
       ],
       "byType": [
         {
           "type": "书籍",
-          "count": 7
+          "count": 8
         },
         {
           "type": "网课",
@@ -75,7 +79,15 @@
       "count": 1
     },
     {
+      "name": "心理学",
+      "count": 1
+    },
+    {
       "name": "批判性思维",
+      "count": 1
+    },
+    {
+      "name": "沟通",
       "count": 1
     },
     {
@@ -148,6 +160,33 @@
         "通识"
       ],
       "cover_url": "covers/1796527151966_万维钢_现代思维工具100讲.jpeg"
+    },
+    {
+      "id": 9,
+      "title": "非暴力沟通",
+      "authors": "马歇尔·卢森堡",
+      "type": "书籍",
+      "category": "通识",
+      "subcategory": "",
+      "status": "想看",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796700546578_非暴力沟通.jpg",
+      "link_drive": "",
+      "link_publisher": "https://book.douban.com/subject/3533221/",
+      "link_course": "",
+      "link_doi": "",
+      "notes": "华夏出版社，2009-1；ISBN 9787508051000；译者 阮胤华；原作名 Nonviolent Communication: A Language of Life",
+      "is_demo": false,
+      "date_added": "2026-12-08 11:29:06",
+      "date_started": null,
+      "date_finished": null,
+      "updated_at": "2026-12-08 11:29:06",
+      "tags": [
+        "心理学",
+        "沟通"
+      ],
+      "cover_url": "covers/1796700546578_非暴力沟通.jpg"
     },
     {
       "id": 8,

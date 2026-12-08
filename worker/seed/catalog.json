@@ -21,6 +21,33 @@
   },
   "items": [
     {
+      "id": 9,
+      "title": "非暴力沟通",
+      "authors": "马歇尔·卢森堡",
+      "type": "书籍",
+      "category": "通识",
+      "subcategory": "",
+      "status": "想看",
+      "rating": null,
+      "review": "",
+      "cover_path": "1796700546578_非暴力沟通.jpg",
+      "link_drive": "",
+      "link_publisher": "https://book.douban.com/subject/3533221/",
+      "link_course": "",
+      "link_doi": "",
+      "notes": "华夏出版社，2009-1；ISBN 9787508051000；译者 阮胤华；原作名 Nonviolent Communication: A Language of Life",
+      "is_demo": false,
+      "date_added": "2026-12-08 11:29:06",
+      "date_started": null,
+      "date_finished": null,
+      "updated_at": "2026-12-08 11:29:06",
+      "tags": [
+        "心理学",
+        "沟通"
+      ],
+      "cover_url": "covers/1796700546578_非暴力沟通.jpg"
+    },
+    {
       "id": 2,
       "title": "认知天性",
       "authors": "Peter C. Brown, Henry L. Roediger III, Mark A. McDaniel",
