@@ -812,3 +812,67 @@ h1 {
   background: rgba(255,255,255,0.55) !important;
   text-decoration: none;
 }
+
+/* 学习进度 */
+.progress { margin-top: 6px; }
+.progress-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.16);
+  overflow: hidden;
+}
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d4a017, #e8b93c);
+}
+.progress.complete .progress-fill { background: linear-gradient(90deg, #3f9b82, #5cc2a5); }
+.progress-text {
+  margin-top: 3px;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: #cbb59a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.progress.detail { margin-top: 2px; }
+.progress.detail .progress-track { height: 8px; background: rgba(107,66,38,0.18); }
+.progress.detail .progress-text { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+
+.progress-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.progress-inputs label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.progress-inputs input { width: 5.5rem; min-width: 0; }
+.progress-inputs i { color: var(--muted); font-style: normal; }
+.progress-inputs em { font-style: normal; color: var(--muted); font-size: 0.85rem; }
+.progress-note { font-size: 0.82rem; min-height: 0; }
+.progress-note.warn { color: #8a5a00; }
+.progress-note.error { color: var(--danger); }
+.progress-done-hint {
+  font-size: 0.88rem;
+  color: #1f5a4a;
+  background: rgba(47,111,94,0.12);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.progress-done-hint.hidden { display: none; }
+.progress-done-hint .btn {
+  margin: 4px 6px 0 0;
+  padding: 0.25rem 0.7rem;
+  color: #1f5a4a;
+  border-color: rgba(47,111,94,0.4);
+}
+.progress-done-hint small { color: var(--muted); }

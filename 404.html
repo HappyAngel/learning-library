@@ -130,6 +130,22 @@
             </div>
           </label>
 
+          <div class="field progress-field">
+            <span id="detail-progress-label">学习进度</span>
+            <div class="progress-inputs">
+              <label>已读 <input id="detail-progress-done" name="progress_done" type="number" inputmode="numeric" min="0" step="1" placeholder="0" /> <em id="detail-progress-unit-a">页</em></label>
+              <i>/</i>
+              <label>共 <input id="detail-progress-total" name="progress_total" type="number" inputmode="numeric" min="1" step="1" placeholder="总数" /> <em id="detail-progress-unit-b">页</em></label>
+            </div>
+            <div id="detail-progress-bar"></div>
+            <div class="progress-note" id="detail-progress-note" role="status"></div>
+            <div class="progress-done-hint hidden" id="detail-progress-done-hint">
+              进度已满 100%，要把状态改成「已读」吗？
+              <button type="button" class="btn ghost" id="detail-progress-mark-done">改为已读</button>
+              <small>（改完仍需点「保存修改」）</small>
+            </div>
+          </div>
+
           <div class="meta-grid" id="detail-meta"></div>
           <div class="links" id="detail-links"></div>
 
@@ -167,6 +183,8 @@
         <label class="field"><span>评分</span>
           <select name="rating"><option value="">暂无</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
         </label>
+        <label class="field"><span>已读（页 / 讲）</span><input name="progress_done" type="number" inputmode="numeric" min="0" step="1" placeholder="可选" /></label>
+        <label class="field"><span>总数（<b class="progress-unit">页</b>）</span><input name="progress_total" type="number" inputmode="numeric" min="1" step="1" placeholder="可选" /></label>
         <label class="field full"><span>存储地址</span><input name="storage" type="url" inputmode="url" autocomplete="off" placeholder="书籍/论文填 Google Drive 链接；网课填课程链接" /></label>
         <label class="field full"><span>来源链接（可选）</span><input name="source_link" type="url" inputmode="url" autocomplete="off" placeholder="出版社 / 豆瓣 / DOI / arXiv 等" /></label>
       </div>

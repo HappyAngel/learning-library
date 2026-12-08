@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "builtAt": "2026-12-08 11:29:25",
+  "builtAt": "2026-12-08 12:59:49",
   "basePath": "/learning-library/",
   "meta": {
     "statuses": [
@@ -124,7 +124,9 @@
       "date_added": "2026-12-06 11:19:12",
       "date_started": "2026-12-06 11:19:12",
       "date_finished": null,
-      "updated_at": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-08 12:58:09",
+      "progress_total": 320,
+      "progress_done": null,
       "tags": [
         "学习",
         "认知科学",
@@ -152,7 +154,9 @@
       "date_added": "2026-12-06 11:19:11",
       "date_started": "2026-12-06 11:19:11",
       "date_finished": null,
-      "updated_at": "2026-12-06 11:19:11",
+      "updated_at": "2026-12-08 12:58:09",
+      "progress_total": 100,
+      "progress_done": null,
       "tags": [
         "万维钢",
         "得到",
@@ -181,7 +185,9 @@
       "date_added": "2026-12-08 11:29:06",
       "date_started": null,
       "date_finished": null,
-      "updated_at": "2026-12-08 11:29:06",
+      "updated_at": "2026-12-08 12:58:09",
+      "progress_total": 190,
+      "progress_done": null,
       "tags": [
         "心理学",
         "沟通"
@@ -208,7 +214,9 @@
       "date_added": "2026-12-06 11:19:12",
       "date_started": "2026-12-06 11:19:12",
       "date_finished": "2026-12-06 11:19:12",
-      "updated_at": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-08 12:58:09",
+      "progress_total": 333,
+      "progress_done": 333,
       "tags": [
         "思维",
         "表达",
@@ -236,7 +244,9 @@
       "date_added": "2026-12-06 11:19:12",
       "date_started": "2026-12-06 11:19:12",
       "date_finished": "2026-12-06 11:19:12",
-      "updated_at": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-08 12:58:09",
+      "progress_total": 385,
+      "progress_done": 385,
       "tags": [
         "习惯",
         "思维",
@@ -264,7 +274,9 @@
       "date_added": "2026-12-06 11:19:12",
       "date_started": "2026-12-06 11:19:12",
       "date_finished": "2026-12-06 11:19:12",
-      "updated_at": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-08 12:58:09",
+      "progress_total": 384,
+      "progress_done": 384,
       "tags": [
         "学习",
         "认知科学",
@@ -292,7 +304,9 @@
       "date_added": "2026-12-06 11:19:12",
       "date_started": "2026-12-06 11:19:12",
       "date_finished": "2026-12-06 11:19:12",
-      "updated_at": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-08 12:58:09",
+      "progress_total": 224,
+      "progress_done": 224,
       "tags": [
         "经济学",
         "通识"
@@ -319,7 +333,9 @@
       "date_added": "2026-12-06 11:19:12",
       "date_started": "2026-12-06 11:19:12",
       "date_finished": "2026-12-06 11:19:12",
-      "updated_at": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-08 12:58:09",
+      "progress_total": 323,
+      "progress_done": 323,
       "tags": [
         "认知科学",
         "记忆",
@@ -347,7 +363,9 @@
       "date_added": "2026-12-06 11:19:12",
       "date_started": "2026-12-06 11:19:12",
       "date_finished": "2026-12-06 11:19:12",
-      "updated_at": "2026-12-06 11:19:12",
+      "updated_at": "2026-12-08 12:58:09",
+      "progress_total": 301,
+      "progress_done": 301,
       "tags": [
         "思维",
         "批判性思维",

@@ -466,6 +466,36 @@ function coverHtml(item) {
   return `<div class="cover-fallback ${typeClass(item.type)}"><div class="fb-type">${escapeHtml(item.type)}</div><div class="fb-title">${escapeHtml(item.title)}</div><div class="fb-type">${escapeHtml(item.authors || '')}</div></div>`;
 }
 
+/* 学习进度：书籍/论文按「页」，网课按「讲」。 */
+function progressUnit(type) {
+  return type === '网课' ? '讲' : '页';
+}
+
+function parseCount(v) {
+  if (v === undefined || v === null || v === '') return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+function progressInfo(item) {
+  const total = parseCount(item.progress_total);
+  if (!total) return null;
+  let done = parseCount(item.progress_done) || 0;
+  if (done > total) done = total;
+  const pct = Math.round((done / total) * 100);
+  const unit = progressUnit(item.type);
+  return { total, done, pct, unit, text: `${done}/${total} ${unit} · ${pct}%` };
+}
+
+function progressHtml(item) {
+  const p = progressInfo(item);
+  if (!p) return '';
+  return `<div class="progress${p.pct >= 100 ? ' complete' : ''}" title="${escapeHtml(p.text)}">
+    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}" aria-label="学习进度"><span class="progress-fill" style="width:${p.pct}%"></span></div>
+    <div class="progress-text">${escapeHtml(p.text)}</div>
+  </div>`;
+}
+
 function bookCard(item) {
   return `
     <button type="button" class="book ${item.status === '在读' ? 'reading' : ''}" data-id="${item.id}" aria-label="${escapeHtml(item.title)}">
@@ -473,6 +503,7 @@ function bookCard(item) {
       <div class="book-meta">
         <div class="book-title">${escapeHtml(item.title)}</div>
         <div class="book-authors">${escapeHtml(item.authors || '佚名')}</div>
+        ${progressHtml(item)}
         <div class="book-foot">
           ${item.rating ? `<span class="stars-inline">${starsText(item.rating)}</span>` : ''}
           ${typeBadge(item.type)}
@@ -750,6 +781,14 @@ async function openDetail(id) {
   $('#detail-storage-label').textContent = item.type === '网课' ? '存储地址（网课链接）' : '存储地址（Google Drive）';
   renderDetailLinks(item);
 
+  const unit = progressUnit(item.type);
+  $('#detail-progress-label').textContent = `学习进度（${unit}）`;
+  $('#detail-progress-unit-a').textContent = unit;
+  $('#detail-progress-unit-b').textContent = unit;
+  $('#detail-progress-done').value = parseCount(item.progress_done) ?? '';
+  $('#detail-progress-total').value = parseCount(item.progress_total) ?? '';
+  updateProgressPreview();
+
   const del = $('#detail-delete');
   if (canCloudWrite()) {
     del.textContent = '删除';
@@ -765,6 +804,57 @@ async function openDetail(id) {
   $('#detail-dialog').showModal();
 }
 
+function readProgressInputs(totalEl, doneEl, unit, { clamp = true } = {}) {
+  const rawT = totalEl.value.trim();
+  const rawD = doneEl.value.trim();
+  const re = /^\d+$/;
+  if (rawT && (!re.test(rawT) || Number(rawT) < 1)) throw new Error(`总${unit === '讲' ? '讲数' : '页数'}要填大于 0 的整数`);
+  if (rawD && !re.test(rawD)) throw new Error(`已${unit === '讲' ? '学讲数' : '读页数'}不能是负数或小数，请填 0 或正整数`);
+  const total = rawT ? Number(rawT) : null;
+  let done = rawD ? Number(rawD) : null;
+  if (done != null && total == null) throw new Error(`请先填写总${unit === '讲' ? '讲数' : '页数'}，再填已${unit === '讲' ? '学' : '读'}数`);
+  let clamped = false;
+  if (done != null && total != null && done > total) {
+    if (!clamp) throw new Error('已读数不能超过总数');
+    done = total;
+    clamped = true;
+  }
+  return { total, done, clamped };
+}
+
+function updateProgressPreview() {
+  const item = findItemById(state.currentId);
+  const type = item ? item.type : '书籍';
+  const unit = progressUnit(type);
+  const note = $('#detail-progress-note');
+  const bar = $('#detail-progress-bar');
+  const hint = $('#detail-progress-done-hint');
+  note.textContent = '';
+  note.className = 'progress-note';
+  hint.classList.add('hidden');
+  let info;
+  try {
+    info = readProgressInputs($('#detail-progress-total'), $('#detail-progress-done'), unit);
+  } catch (e) {
+    bar.innerHTML = '';
+    note.textContent = e.message;
+    note.classList.add('error');
+    return;
+  }
+  if (info.clamped) {
+    $('#detail-progress-done').value = String(info.done);
+    note.textContent = `已读数不能超过总数，已调整为 ${info.done}`;
+    note.classList.add('warn');
+  }
+  if (!info.total) {
+    bar.innerHTML = '';
+    return;
+  }
+  const p = progressInfo({ type, progress_total: info.total, progress_done: info.done });
+  bar.innerHTML = progressHtml({ type, progress_total: info.total, progress_done: info.done }).replace('class="progress', 'class="progress detail');
+  if (p.pct >= 100 && $('#detail-status').value !== '已读') hint.classList.remove('hidden');
+}
+
 async function saveDetail() {
   const id = state.currentId;
   const payload = {
@@ -777,6 +867,9 @@ async function saveDetail() {
   const current = findItemById(id);
   const storageKey = storageFieldForType(current ? current.type : '');
   payload[storageKey] = ($('#detail-storage').value || '').trim();
+  const prog = readProgressInputs($('#detail-progress-total'), $('#detail-progress-done'), progressUnit(current ? current.type : '书籍'));
+  payload.progress_total = prog.total;
+  payload.progress_done = prog.done;
 
   if (state.mode === 'api') {
     await api(`/api/items/${id}`, {
@@ -860,6 +953,9 @@ function addFormLinks(form) {
   const storage = form.storage ? form.storage.value.trim() : '';
   const source = form.source_link ? form.source_link.value.trim() : '';
   const type = form.type.value;
+  const prog = readProgressInputs(form.progress_total, form.progress_done, progressUnit(type));
+  out.progress_total = prog.total;
+  out.progress_done = prog.done;
   if (storage) out[storageFieldForType(type)] = storage;
   if (source) out[type === '论文' ? 'link_doi' : 'link_publisher'] = source;
   return out;
@@ -882,7 +978,7 @@ async function addItem() {
     fd.append('review', form.review.value.trim());
     if (form.rating.value) fd.append('rating', form.rating.value);
     const links = addFormLinks(form);
-    Object.entries(links).forEach(([k, v]) => fd.append(k, v));
+    Object.entries(links).forEach(([k, v]) => { if (v != null) fd.append(k, v); });
     if (form.cover.files[0]) fd.append('cover', form.cover.files[0]);
     await api('/api/items', { method: 'POST', body: fd });
     form.reset();
@@ -1046,6 +1142,19 @@ function bind() {
   $('#detail-storage')?.addEventListener('input', () => {
     const item = findItemById(state.currentId);
     if (item) renderDetailLinks(item, $('#detail-storage').value);
+  });
+  ['#detail-progress-total', '#detail-progress-done'].forEach((sel) => {
+    $(sel)?.addEventListener('input', updateProgressPreview);
+  });
+  $('#detail-status')?.addEventListener('change', updateProgressPreview);
+  $('#detail-progress-mark-done')?.addEventListener('click', () => {
+    $('#detail-status').value = '已读';
+    updateProgressPreview();
+  });
+  const addType = document.querySelector('#add-form select[name="type"]');
+  addType?.addEventListener('change', () => {
+    const u = progressUnit(addType.value);
+    document.querySelectorAll('#add-form .progress-unit').forEach((el) => { el.textContent = u; });
   });
   $('#detail-save').addEventListener('click', () => saveDetail().catch((e) => alert(e.message)));
   $('#detail-delete').addEventListener('click', () => deleteDetail().catch((e) => alert(e.message)));

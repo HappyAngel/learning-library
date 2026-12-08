@@ -7,6 +7,6 @@ window.LIBRARY_CONFIG = {
   sqliteUrl: "data/library.sqlite",
   sqlJsUrl: "vendor/sql.js/sql-wasm.js",
   sqlWasmUrl: "vendor/sql.js/sql-wasm.wasm",
-  builtAt: "2026-12-08 11:29:25",
+  builtAt: "2026-12-08 12:59:49",
   allowRemoteWrites: false
 };
