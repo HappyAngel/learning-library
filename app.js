@@ -179,20 +179,49 @@ async function api(path, options = {}) {
   return json.data;
 }
 
+const CLOUD_READ_TIMEOUT_MS = 3500; // 云目录/登录状态读取：短超时，避免移动端长时间空白
+
 async function cloudFetch(path, options = {}) {
   const base = apiBase();
   if (!base) throw new Error('apiBaseUrl not configured');
+  const { timeoutMs = 0, signal: outerSignal, ...rest } = options;
   const opts = {
     credentials: 'include',
-    ...options,
+    ...rest,
     headers: {
-      ...(options.headers || {}),
+      ...(rest.headers || {}),
     },
   };
-  const res = await fetch(base + path, opts);
-  const json = await res.json().catch(() => ({ ok: false, error: 'bad response' }));
-  if (!res.ok || json.ok === false) throw new Error((json && json.error) || res.statusText);
-  return json.data !== undefined ? json.data : json;
+
+  let timer = null;
+  let controller = null;
+  if (timeoutMs > 0 && typeof AbortController !== 'undefined') {
+    controller = new AbortController();
+    opts.signal = controller.signal;
+    timer = setTimeout(() => controller.abort(), timeoutMs);
+    if (outerSignal) {
+      if (outerSignal.aborted) controller.abort();
+      else outerSignal.addEventListener('abort', () => controller.abort(), { once: true });
+    }
+  } else if (outerSignal) {
+    opts.signal = outerSignal;
+  }
+
+  try {
+    const res = await fetch(base + path, opts);
+    const json = await res.json().catch(() => ({ ok: false, error: 'bad response' }));
+    if (!res.ok || json.ok === false) throw new Error((json && json.error) || res.statusText);
+    return json.data !== undefined ? json.data : json;
+  } catch (err) {
+    if (controller && controller.signal.aborted) {
+      const e = new Error('cloud request timeout');
+      e.name = 'TimeoutError';
+      throw e;
+    }
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 async function detectMode() {
@@ -259,7 +288,7 @@ async function refreshAuth() {
     return;
   }
   try {
-    const me = await cloudFetch('/auth/me');
+    const me = await cloudFetch('/auth/me', { timeoutMs: CLOUD_READ_TIMEOUT_MS });
     state.cloudUser = me && me.authenticated ? me : null;
   } catch (_) {
     state.cloudUser = null;
@@ -267,8 +296,15 @@ async function refreshAuth() {
   renderAuth();
 }
 
-async function loadCatalogCloud() {
-  const data = await cloudFetch('/api/catalog');
+async function fetchCatalogCloud() {
+  // 公开只读：不带 cookie（credentials omit），少一次无谓的凭证 CORS
+  return cloudFetch('/api/catalog', {
+    credentials: 'omit',
+    timeoutMs: CLOUD_READ_TIMEOUT_MS,
+  });
+}
+
+function applyCatalogCloud(data) {
   state.canonical = (data.items || []).map((it) => ({
     ...it,
     cover_url: it.cover_url || (it.cover_path ? 'covers/' + it.cover_path : null),
@@ -1050,38 +1086,85 @@ function consumeAuthQuery() {
   }
 }
 
+let bootstrapSeq = 0;
+
 async function bootstrap() {
+  const seq = ++bootstrapSeq;
   consumeAuthQuery();
-  state.mode = await detectMode();
+  const detected = await detectMode();
+  if (seq !== bootstrapSeq) return;
+  state.mode = detected;
   setCloudNotice('');
 
   if (state.mode === 'api') {
     await loadCatalogApi();
     state.cloudUser = null;
     renderAuth();
-  } else if (state.mode === 'cloud') {
+    await loadAll();
+    updateChromeForMode();
+    renderAuth();
+    return;
+  }
+
+  // 静态优先：先用 Pages 上的 catalog.json（失败再试 sql.js）立刻画出书架，
+  // 云目录放到后台短超时尝试，成功再替换。云端慢/不可达时书架也不会空白。
+  // 若页面上已经有书（例如保存后重新 bootstrap），不先用静态快照覆盖，避免闪回旧数据。
+  let staticErr = null;
+  const alreadyShown = state.canonical.length > 0;
+  if (!alreadyShown) {
     try {
-      await loadCatalogCloud();
-      await refreshAuth();
-      setCloudNotice(
-        canCloudWrite()
-          ? '已连接云目录。你的修改会同步到所有设备（刷新后可见）。'
-          : '已连接云目录（只读）。登录 GitHub（HappyAngel）后可保存修改。'
-      );
-    } catch (err) {
-      console.warn('cloud catalog failed, falling back to static', err);
-      state.mode = 'static';
       await loadCatalogStatic();
-      state.cloudUser = null;
-      renderAuth();
-      setCloudNotice(`云目录暂不可用，已回退静态快照（只读）：${err.message}`);
+    } catch (err) {
+      staticErr = err;
+      console.warn('static catalog failed', err);
     }
-  } else {
-    await loadCatalogStatic();
+    if (seq !== bootstrapSeq) return;
+  }
+  const haveLocal = alreadyShown || (!staticErr && state.canonical.length > 0);
+
+  if (state.mode !== 'cloud') {
+    if (!haveLocal) throw staticErr || new Error('static catalog unavailable');
+    await loadAll();
+    updateChromeForMode();
     await refreshAuth();
     if (apiBase()) {
       setCloudNotice('未启用云模式或配置不完整，当前为静态快照。');
     }
+    return;
+  }
+
+  if (haveLocal) {
+    await loadAll();
+    updateChromeForMode();
+    setCloudNotice('正在连接云目录…');
+  }
+
+  try {
+    const cloudData = await fetchCatalogCloud();
+    if (seq !== bootstrapSeq) return;
+    applyCatalogCloud(cloudData);
+    await refreshAuth();
+    if (seq !== bootstrapSeq) return;
+    state.mode = 'cloud';
+    setCloudNotice(
+      canCloudWrite()
+        ? '已连接云目录。你的修改会同步到所有设备（刷新后可见）。'
+        : '已连接云目录（只读）。登录 GitHub（HappyAngel）后可保存修改。'
+    );
+  } catch (err) {
+    if (seq !== bootstrapSeq) return;
+    console.warn('cloud catalog unavailable, keeping static snapshot', err);
+    state.mode = 'static';
+    state.cloudUser = null;
+    if (!haveLocal) {
+      // 静态先加载失败过：再试一次（含 sql.js 回退）
+      try {
+        await loadCatalogStatic();
+      } catch (err2) {
+        throw err2;
+      }
+    }
+    setCloudNotice('云目录暂不可用，当前为静态快照（只读）');
   }
   await loadAll();
   updateChromeForMode();
