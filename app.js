@@ -602,6 +602,62 @@ function findItemById(id) {
   return merged.find((it) => String(it.id) === sid) || null;
 }
 
+/**
+ * 存储地址：网课 → link_course（课程链接）；书籍/论文 → link_drive（Google Drive）。
+ */
+function storageFieldForType(type) {
+  return type === '网课' ? 'link_course' : 'link_drive';
+}
+
+function storageAddressOf(item) {
+  if (!item) return '';
+  return String(item[storageFieldForType(item.type)] || '').trim();
+}
+
+function storageLinkLabel(type) {
+  return type === '网课' ? '存储地址（课程）' : '存储地址（网盘/Drive）';
+}
+
+function safeHttpUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    if (u.protocol === 'http:' || u.protocol === 'https:') return s;
+  } catch (_) {}
+  return '';
+}
+
+function renderDetailLinks(item, storageOverride) {
+  const storage = storageOverride != null ? String(storageOverride).trim() : storageAddressOf(item);
+  const storageKey = storageFieldForType(item.type);
+  const links = [];
+  const storageHref = safeHttpUrl(storage);
+  if (storageHref) {
+    links.push(`<a href="${escapeHtml(storageHref)}" target="_blank" rel="noopener">${storageLinkLabel(item.type)}</a>`);
+  }
+  // 另一个存储字段若也有值且不同，仍展示出来
+  const otherKey = storageKey === 'link_course' ? 'link_drive' : 'link_course';
+  const other = String(item[otherKey] || '').trim();
+  if (other && other !== storage && safeHttpUrl(other)) {
+    links.push(`<a href="${escapeHtml(other)}" target="_blank" rel="noopener">${otherKey === 'link_course' ? '课程页' : '网盘'}</a>`);
+  }
+  if (item.link_publisher) links.push(`<a href="${escapeHtml(item.link_publisher)}" target="_blank" rel="noopener">出版社/来源</a>`);
+  if (item.link_doi) links.push(`<a href="${escapeHtml(item.link_doi)}" target="_blank" rel="noopener">DOI / arXiv</a>`);
+  $('#detail-links').innerHTML = links.join('') || '<span style="color:#7a5a42;font-size:0.85rem">暂无外链</span>';
+
+  const open = $('#detail-storage-open');
+  if (open) {
+    if (storageHref) {
+      open.href = storageHref;
+      open.classList.remove('hidden');
+    } else {
+      open.removeAttribute('href');
+      open.classList.add('hidden');
+    }
+  }
+}
+
 async function openDetail(id) {
   let item = findItemById(id);
   if (!item && state.mode === 'api') {
@@ -650,12 +706,13 @@ async function openDetail(id) {
     <div>更新：${escapeHtml(item.updated_at || '—')}</div>
   `;
 
-  const links = [];
-  if (item.link_drive) links.push(`<a href="${escapeHtml(item.link_drive)}" target="_blank" rel="noopener">网盘</a>`);
-  if (item.link_publisher) links.push(`<a href="${escapeHtml(item.link_publisher)}" target="_blank" rel="noopener">出版社/来源</a>`);
-  if (item.link_course) links.push(`<a href="${escapeHtml(item.link_course)}" target="_blank" rel="noopener">课程页</a>`);
-  if (item.link_doi) links.push(`<a href="${escapeHtml(item.link_doi)}" target="_blank" rel="noopener">DOI / arXiv</a>`);
-  $('#detail-links').innerHTML = links.join('') || '<span style="color:#7a5a42;font-size:0.85rem">暂无外链</span>';
+  const storageInput = $('#detail-storage');
+  storageInput.value = storageAddressOf(item);
+  storageInput.placeholder = item.type === '网课'
+    ? '网课链接，例如 https://www.igetget.com/course/…'
+    : 'Google Drive 链接，例如 https://drive.google.com/file/d/…';
+  $('#detail-storage-label').textContent = item.type === '网课' ? '存储地址（网课链接）' : '存储地址（Google Drive）';
+  renderDetailLinks(item);
 
   const del = $('#detail-delete');
   if (canCloudWrite()) {
@@ -681,6 +738,9 @@ async function saveDetail() {
     notes: $('#detail-notes').value,
     rating: state.currentRating,
   };
+  const current = findItemById(id);
+  const storageKey = storageFieldForType(current ? current.type : '');
+  payload[storageKey] = ($('#detail-storage').value || '').trim();
 
   if (state.mode === 'api') {
     await api(`/api/items/${id}`, {
@@ -759,6 +819,16 @@ async function deleteDetail() {
   await loadAll();
 }
 
+function addFormLinks(form) {
+  const out = {};
+  const storage = form.storage ? form.storage.value.trim() : '';
+  const source = form.source_link ? form.source_link.value.trim() : '';
+  const type = form.type.value;
+  if (storage) out[storageFieldForType(type)] = storage;
+  if (source) out[type === '论文' ? 'link_doi' : 'link_publisher'] = source;
+  return out;
+}
+
 async function addItem() {
   const form = $('#add-form');
   const title = form.title.value.trim();
@@ -775,12 +845,8 @@ async function addItem() {
     fd.append('tags', form.tags.value.trim());
     fd.append('review', form.review.value.trim());
     if (form.rating.value) fd.append('rating', form.rating.value);
-    const link = form.link.value.trim();
-    if (link) {
-      if (form.type.value === '论文') fd.append('link_doi', link);
-      else if (form.type.value === '网课') fd.append('link_course', link);
-      else fd.append('link_publisher', link);
-    }
+    const links = addFormLinks(form);
+    Object.entries(links).forEach(([k, v]) => fd.append(k, v));
     if (form.cover.files[0]) fd.append('cover', form.cover.files[0]);
     await api('/api/items', { method: 'POST', body: fd });
     form.reset();
@@ -790,7 +856,6 @@ async function addItem() {
   }
 
   if (canCloudWrite()) {
-    const link = form.link.value.trim();
     const body = {
       title,
       authors: form.authors.value.trim(),
@@ -805,11 +870,7 @@ async function addItem() {
       cover_url: '',
       cover_path: '',
     };
-    if (link) {
-      if (form.type.value === '论文') body.link_doi = link;
-      else if (form.type.value === '网课') body.link_course = link;
-      else body.link_publisher = link;
-    }
+    Object.assign(body, addFormLinks(form));
     // Cover upload to cloud storage is not required; optional data URL kept out of shared catalog for size.
     if (form.cover.files[0]) {
       alert('云端暂不上传封面文件。条目元数据会保存；封面请之后用 CLI 写入 covers/ 并重建，或填写 cover URL。');
@@ -847,6 +908,7 @@ async function addItem() {
     notes: '【仅本机】不会写入官方 SQLite；正式收录请用 CLI 后重新 build-pages。',
     cover_url,
     cover_path: '',
+    ...addFormLinks(form),
     is_demo: false,
     date_added: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -945,6 +1007,10 @@ function bind() {
   });
   $('#btn-add').addEventListener('click', () => $('#add-dialog').showModal());
   $('#add-save').addEventListener('click', () => addItem().catch((e) => alert(e.message)));
+  $('#detail-storage')?.addEventListener('input', () => {
+    const item = findItemById(state.currentId);
+    if (item) renderDetailLinks(item, $('#detail-storage').value);
+  });
   $('#detail-save').addEventListener('click', () => saveDetail().catch((e) => alert(e.message)));
   $('#detail-delete').addEventListener('click', () => deleteDetail().catch((e) => alert(e.message)));
   $('#btn-export').addEventListener('click', exportCanonical);

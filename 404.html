@@ -122,6 +122,14 @@
             <textarea id="detail-notes" name="notes" rows="3" placeholder="可选备注"></textarea>
           </label>
 
+          <label class="field">
+            <span id="detail-storage-label">存储地址</span>
+            <div class="storage-row">
+              <input id="detail-storage" name="storage" type="url" inputmode="url" autocomplete="off" placeholder="书籍/论文填 Google Drive 链接；网课填课程链接" />
+              <a id="detail-storage-open" class="btn ghost storage-open hidden" target="_blank" rel="noopener">打开</a>
+            </div>
+          </label>
+
           <div class="meta-grid" id="detail-meta"></div>
           <div class="links" id="detail-links"></div>
 
@@ -159,7 +167,8 @@
         <label class="field"><span>评分</span>
           <select name="rating"><option value="">暂无</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
         </label>
-        <label class="field"><span>链接（DOI/课程/出版社）</span><input name="link" placeholder="可选 URL" /></label>
+        <label class="field full"><span>存储地址</span><input name="storage" type="url" inputmode="url" autocomplete="off" placeholder="书籍/论文填 Google Drive 链接；网课填课程链接" /></label>
+        <label class="field full"><span>来源链接（可选）</span><input name="source_link" type="url" inputmode="url" autocomplete="off" placeholder="出版社 / 豆瓣 / DOI / arXiv 等" /></label>
       </div>
       <div class="modal-actions">
         <button type="submit" class="btn ghost" value="cancel">取消</button>

@@ -795,3 +795,19 @@ h1 {
   /* larger phones / small tablets can show 3 covers */
   .book-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.storage-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.storage-row input { flex: 1; min-width: 0; }
+.storage-open {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  color: #6b4226;
+  border-color: rgba(107,66,38,0.25);
+  text-decoration: none;
+}
