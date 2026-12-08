@@ -807,7 +807,8 @@ h1 {
   white-space: nowrap;
   font-size: 0.85rem;
   padding: 0.35rem 0.75rem;
-  color: #6b4226;
-  border-color: rgba(107,66,38,0.25);
+  color: #6b4226 !important;
+  border-color: rgba(107,66,38,0.3) !important;
+  background: rgba(255,255,255,0.55) !important;
   text-decoration: none;
 }
